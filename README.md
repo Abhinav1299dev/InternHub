@@ -452,9 +452,9 @@ If you found this project helpful, consider giving it a ⭐ on GitHub. It motiva
 
 **Abhinav Yadav**
 
-* GitHub: https://github.com/yourusername
-* LinkedIn: https://linkedin.com/in/yourprofile
-* Email: [your.email@example.com](mailto:your.email@example.com)
+* GitHub: https://github.com/Abhinav1299dev
+* LinkedIn: [https://linkedin.com/in/yourprofile](https://www.linkedin.com/in/abhinav-yadav-2842a11b8/)
+* Email: abhinavyadav.19dev@gmail.com
 
 ---
 
