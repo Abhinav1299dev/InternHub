@@ -23,6 +23,7 @@ The platform enables seamless interaction between **Students, Recruiters, Facult
 
 It eliminates manual paperwork, improves communication, and provides a centralized dashboard for managing internship opportunities, applications, approvals, and recruitment processes.
 
+Work still in progress
 ---
 
 ## ✨ Features
