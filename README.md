@@ -1,464 +1,64 @@
-#  InternHub – AI-Powered Internship & Placement Management Platform
+# InternHub
 
-<p align="center">
-  <strong>Connecting Students, Recruiters, Faculty, and Administrators through one intelligent platform.</strong>
-</p>
+Internships from the first search to the college's No Objection Certificate, with one place for students, companies, faculty and the placement office.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-19-blue?logo=react" />
-  <img src="https://img.shields.io/badge/Node.js-22-green?logo=node.js" />
-  <img src="https://img.shields.io/badge/Express.js-Backend-black?logo=express" />
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-blue?logo=postgresql" />
-  <img src="https://img.shields.io/badge/JWT-Authentication-orange" />
-  <img src="https://img.shields.io/badge/License-MIT-yellow" />
-</p>
+![InternHub home page](docs/screenshots/home.png)
 
----
+In many Indian colleges an internship still needs a paper form signed at three desks. InternHub turns that into one online flow and gives every approval a code that anyone can check.
 
-## 📖 Overview
+![Internship search with filters](docs/screenshots/internships.png)
 
-**InternHub** is a full-stack internship and placement management platform developed to simplify the complete internship lifecycle for educational institutions and organizations.
+## What each person can do
 
-The platform enables seamless interaction between **Students, Recruiters, Faculty Coordinators, and Administrators** while automating the internship workflow using modern web technologies and AI-powered recommendations.
+**Anyone** can search internships by field, city, stipend and length, and read company pages.
 
-It eliminates manual paperwork, improves communication, and provides a centralized dashboard for managing internship opportunities, applications, approvals, and recruitment processes.
+**Students** upload a résumé, get skill suggestions from it, see how well each internship fits and why, apply, follow progress and send weekly reports.
 
-Work still in progress
----
+**Recruiters** register a company, upload its logo, post internships once verified, read applicants in order of fit, invite students who chose to be found, and make offers within the number of openings.
 
-## ✨ Features
+**Faculty** approve accepted offers for their own department, which issues the certificate, and reply to weekly reports.
 
-### 👨‍🎓 Student Portal
+**The placement office** verifies companies, manages accounts and sees applications by stage, department and skill.
 
-* Secure Login & Registration
-* Complete Student Profile
-* Resume Upload
-* Browse Internship Opportunities
-* AI-Based Internship Recommendations
-* One-Click Internship Application
-* Track Application Status
-* Dashboard with Analytics
+| Student | Recruiter |
+| --- | --- |
+| ![Student overview](docs/screenshots/student-dashboard.png) | ![Applicants sorted by match](docs/screenshots/applicants.png) |
+| **Placement office** | **Certificate anyone can check** |
+| ![Placement overview](docs/screenshots/admin-dashboard.png) | ![No Objection Certificate](docs/screenshots/certificate.png) |
 
-### 🏢 Recruiter Portal
+## Parts worth reading
 
-* Company Registration
-* Company Profile Management
-* Post Internship Opportunities
-* Manage Job Listings
-* Review Applications
-* Shortlist Candidates
-* Update Hiring Status
+- [`services/matching.js`](server/src/services/matching.js): skill and TF-IDF text scoring that can explain every point. CGPA, name, gender and college never affect the score.
+- [`routes/internships.js`](server/src/routes/internships.js): search where each filter shows how many results its choices would give.
+- [`services/workflow.js`](server/src/services/workflow.js): the application state machine, with row locks so two offers cannot take the last opening.
+- [`001_schema.sql`](database/migrations/001_schema.sql): rules that must never break are database constraints, not only code.
+- [`test/`](server/test): the API is tested against a real PostgreSQL database, including access between companies and departments.
 
-### 👨‍🏫 Faculty Portal
+More in [how it is built](docs/architecture.md) and [putting it online](docs/deploy.md).
 
-* Review Student Applications
-* Approve/Reject Requests
-* Internship Monitoring
-* Student Progress Reports
-
-### 👨‍💼 Admin Portal
-
-* User Management
-* Company Verification
-* Internship Management
-* Dashboard Analytics
-* System Monitoring
-* Access Control
-
----
-
-# 🤖 AI Features
-
-* AI Internship Recommendation Engine
-* Resume Skill Matching
-* Intelligent Candidate Suggestions
-* Smart Search
-* Future AI Resume Screening
-* Future AI Interview Assistant
-
----
+## Run it
 
-# 🏗️ System Architecture
-
-```text
-                React Frontend
-                      │
-                REST API (HTTPS)
-                      │
-              Node.js + Express.js
-                      │
-         JWT Authentication Middleware
-                      │
-                 PostgreSQL Database
-```
-
----
-
-# 🛠️ Tech Stack
-
-## Frontend
-
-* React.js
-* JavaScript (ES6+)
-* HTML5
-* CSS3
-
-## Backend
-
-* Node.js
-* Express.js
-
-## Database
-
-* PostgreSQL
-
-## Authentication
-
-* JWT
-* bcrypt
-
-## Tools
-
-* Git
-* GitHub
-* VS Code
-* Postman
-
----
-
-# 📂 Folder Structure
-
-```text
-InternHub
-│
-├── client
-│   ├── public
-│   ├── src
-│   │   ├── assets
-│   │   ├── components
-│   │   ├── layouts
-│   │   ├── pages
-│   │   ├── services
-│   │   ├── hooks
-│   │   └── utils
-│
-├── server
-│   ├── config
-│   ├── controllers
-│   ├── middleware
-│   ├── models
-│   ├── routes
-│   ├── services
-│   └── utils
-│
-├── database
-│
-├── docs
-│
-├── screenshots
-│
-├── README.md
-│
-└── package.json
-```
-
----
-
-# 📸 Screenshots
-
-## Landing Page
-
-```
-screenshots/home.png
-```
-
----
-
-## Student Dashboard
-
-```
-screenshots/student-dashboard.png
-```
-
----
-
-## Recruiter Dashboard
-
-```
-screenshots/recruiter-dashboard.png
-```
-
----
-
-## Admin Dashboard
-
-```
-screenshots/admin-dashboard.png
-```
-
----
-
-## Internship Listings
-
-```
-screenshots/internships.png
-```
-
----
-
-# 🗄️ Database Design
-
-Entities
-
-* Students
-* Recruiters
-* Companies
-* Faculty
-* Internships
-* Applications
-* Notifications
-* Admins
-
-ER Diagram
-
-```
-Students
-    │
-Applications
-    │
-Internships
-    │
-Companies
-```
-
----
-
-# 📡 REST API
-
-| Method | Endpoint             | Description       |
-| ------ | -------------------- | ----------------- |
-| POST   | /api/auth/register   | Register User     |
-| POST   | /api/auth/login      | Login             |
-| GET    | /api/users/profile   | User Profile      |
-| GET    | /api/internships     | Get Internships   |
-| POST   | /api/internships     | Create Internship |
-| PUT    | /api/internships/:id | Update Internship |
-| DELETE | /api/internships/:id | Delete Internship |
-| POST   | /api/applications    | Apply Internship  |
-| GET    | /api/applications    | Get Applications  |
-
----
-
-# ⚙️ Installation
-
-Clone Repository
-
-```bash
-git clone https://github.com/yourusername/internhub.git
-```
-
-Move into project
-
-```bash
-cd internhub
-```
-
-Install Backend Dependencies
+You need Node 22 and PostgreSQL. `docker compose up -d` starts a database if you do not have one.
 
 ```bash
 npm install
-```
-
-Install Frontend Dependencies
-
-```bash
-cd client
-
-npm install
-```
-
-Start Backend
-
-```bash
-npm run server
-```
-
-Start Frontend
-
-```bash
-npm start
-```
-
-Or run both
-
-```bash
+cp server/.env.example server/.env     # then set JWT_SECRET
+npm run db:migrate
+npm run db:seed                        # sample companies, students and internships
 npm run dev
 ```
 
----
-
-# 🔑 Environment Variables
-
-Create a `.env` file inside the server directory.
-
-```env
-PORT=5000
-
-DATABASE_URL=postgresql://username:password@localhost:5432/internhub
-
-JWT_SECRET=your_secret_key
-
-OPENAI_API_KEY=your_openai_api_key
-```
-
----
-
-# 🚀 Project Workflow
-
-```
-Student Registers
-        │
-Uploads Resume
-        │
-AI Suggests Internships
-        │
-Student Applies
-        │
-Recruiter Reviews
-        │
-Faculty Approves
-        │
-Admin Monitors
-```
-
----
-
-# 📈 Future Enhancements
-
-* AI Resume Parser
-* AI Resume Ranking
-* AI Interview Assistant
-* Interview Scheduling
-* Email Automation
-* SMS Notifications
-* Mobile Application
-* Real-time Chat
-* WebSocket Notifications
-* Analytics Dashboard
-* Video Interview Integration
-
----
-
-# 📊 Project Highlights
-
-* Full Stack Web Application
-* Role-Based Authentication
-* Secure REST APIs
-* PostgreSQL Database Design
-* AI Recommendation Module
-* Clean MVC Architecture
-* Responsive UI
-* Scalable Backend
-* Modern React Components
-
----
-
-# 🧪 Testing
-
-Backend
+Open http://localhost:5173 and choose a demo account on the log-in page. No password is needed in demo mode.
 
 ```bash
-npm test
+npm run lint
+npm test        # needs an empty database called internhub_test, or set TEST_DATABASE_URL
 ```
 
-Frontend
+**Built with** React 19, React Router, Vite, Express 5, PostgreSQL and Zod.
 
-```bash
-npm test
-```
+## About this project
 
----
+InternHub began as a five-person team's entry for Smart India Hackathon 2025. This repository is my rebuild of the idea from December 2026. Every company and person in the sample data is made up.
 
-# 🚀 Deployment
-
-Frontend
-
-* Vercel
-* Netlify
-
-Backend
-
-* Render
-* Railway
-* AWS EC2
-
-Database
-
-* PostgreSQL
-* Supabase
-* Neon
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-
-2. Create a new branch
-
-```bash
-git checkout -b feature/new-feature
-```
-
-3. Commit changes
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push branch
-
-```bash
-git push origin feature/new-feature
-```
-
-5. Create a Pull Request
-
----
-
-# 👨‍💻 Team
-
-| Name          | Role                                  |
-| ------------- | ------------------------------------- |
-| Abhinav Yadav | Lead Developer                        |
-| Team Members  | Frontend, Backend, Database & Testing |
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-# ⭐ Support
-
-If you found this project helpful, consider giving it a ⭐ on GitHub. It motivates us to continue building and improving open-source software.
-
----
-
-## 📬 Contact
-
-**Abhinav Yadav**
-
-* GitHub: https://github.com/Abhinav1299dev
-* LinkedIn: [https://linkedin.com/in/yourprofile](https://www.linkedin.com/in/abhinav-yadav-2842a11b8/)
-* Email: abhinavyadav.19dev@gmail.com
-
----
-
-<p align="center">
-Made with ❤️ using React, Node.js, Express.js & PostgreSQL
-</p>
+Not built yet: email notifications, password reset by email, and interview scheduling.
