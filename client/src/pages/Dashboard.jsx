@@ -142,7 +142,7 @@ function Admin() {
   const load = useLoad('/admin/overview');
   return (
     <>
-      <h1>Placement overview</h1>
+      <div className="title-row"><h1>Placement overview</h1><a className="btn quiet" href="/api/admin/placements.csv">Download placements</a></div>
       <Loaded from={load}>{({ totals: t, funnel, departments, skills, weeks }) => (
         <>
           <Todo items={t.pending_companies ? [{ key: 'c', title: `${plural(t.pending_companies, 'company', 'companies')} waiting to be verified`, detail: 'They cannot publish internships until you decide.', to: '/admin/companies', action: 'Review' }] : []} />
