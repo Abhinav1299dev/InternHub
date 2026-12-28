@@ -75,6 +75,28 @@ function AddAccount({ onClose, onDone }) {
   );
 }
 
+function SetPassword({ person, onClose }) {
+  const { busy, error, run, fields } = useAction();
+  const [done, setDone] = useState(false);
+  const submit = (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    run(async () => { await api.post(`/admin/users/${person.id}/password`, body); setDone(true); });
+  };
+  return (
+    <Dialog title={`New password for ${person.full_name}`} onClose={onClose}>
+      {done ? <><p>The new password is set. {person.full_name} is logged out everywhere and can log in with it now.</p><div className="actions"><button className="btn" onClick={onClose}>Close</button></div></> : (
+        <form onSubmit={submit} noValidate>
+          <p>Check who is asking before you do this.</p>
+          <Field label="New password" name="password" type="password" autoComplete="new-password" hint="Give it to them in person. They can change it from their profile." error={fields.password} />
+          <Problem error={fields.password ? null : error} />
+          <div className="actions"><button className="btn" disabled={busy}>Set password</button><button type="button" className="btn quiet" onClick={onClose}>Go back</button></div>
+        </form>
+      )}
+    </Dialog>
+  );
+}
+
 const ROLES = { student: 'Student', recruiter: 'Recruiter', faculty: 'Faculty', admin: 'Placement office' };
 
 export function People() {
@@ -83,6 +105,7 @@ export function People() {
   const [q, setQ] = useState('');
   const [role, setRole] = useState('');
   const [adding, setAdding] = useState(false);
+  const [resetting, setResetting] = useState(null);
   const load = useLoad(`/admin/users?${new URLSearchParams({ q: useDeferredValue(q), role })}`);
   const { busy, error, run } = useAction();
   const setStatus = (id, status) => run(async () => { await api.post(`/admin/users/${id}/status`, { status }); load.reload(); });
@@ -101,15 +124,19 @@ export function People() {
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.full_name}<small>{u.email}</small></td><td>{ROLES[u.role]}</td><td>{u.belongs_to}</td><td>{u.last_login_at ? ago(u.last_login_at) : 'Never'}</td>
-                <td>{u.id !== me.id && (u.status === 'active'
-                  ? <button className="btn danger" disabled={busy} onClick={() => setStatus(u.id, 'suspended')}>Suspend</button>
-                  : <button className="btn quiet" disabled={busy} onClick={() => setStatus(u.id, 'active')}>Restore access</button>)}</td>
+                <td><div className="actions tight">
+                  {u.role !== 'admin' && u.status === 'active' && <button className="btn quiet" onClick={() => setResetting(u)}>Set password</button>}
+                  {u.id !== me.id && (u.status === 'active'
+                    ? <button className="btn danger" disabled={busy} onClick={() => setStatus(u.id, 'suspended')}>Suspend</button>
+                    : <button className="btn quiet" disabled={busy} onClick={() => setStatus(u.id, 'active')}>Restore access</button>)}
+                </div></td>
               </tr>
             ))}
             {!users.length && <tr><td colSpan="5">No one matches this search.</td></tr>}
           </tbody>
         </table></div>
       )}</Loaded>
+      {resetting && <SetPassword person={resetting} onClose={() => setResetting(null)} />}
       {adding && <AddAccount onClose={() => setAdding(false)} onDone={() => { setAdding(false); load.reload(); }} />}
     </>
   );
