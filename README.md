@@ -1,5 +1,11 @@
 # InternHub
 
+[![CI](https://github.com/Abhinav1299dev/InternHub/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhinav1299dev/InternHub/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-20232A?logo=react)
+![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![46 tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
+
 Internships from the first search to the college's No Objection Certificate, with one place for students, companies, faculty and the placement office.
 
 ![InternHub home page](docs/screenshots/home.png)
@@ -20,11 +26,27 @@ In many Indian colleges an internship still needs a paper form signed at three d
 
 **The placement office** verifies companies, manages accounts and sees applications by stage, department and skill.
 
-| Student | Recruiter |
+## Screenshots
+
+**A student sees why an internship fits**, part by part.
+
+![Internship page with the match explained](docs/screenshots/match.png)
+
+**A recruiter reads applicants in order of fit.**
+
+![Applicants sorted by match](docs/screenshots/applicants.png)
+
+**The certificate has a code that anyone can check**, without an account.
+
+![No Objection Certificate](docs/screenshots/certificate.png)
+
+| Student | Faculty |
 | --- | --- |
-| ![Student overview](docs/screenshots/student-dashboard.png) | ![Applicants sorted by match](docs/screenshots/applicants.png) |
-| **Placement office** | **Certificate anyone can check** |
-| ![Placement overview](docs/screenshots/admin-dashboard.png) | ![No Objection Certificate](docs/screenshots/certificate.png) |
+| ![Student overview](docs/screenshots/student-dashboard.png) | ![Faculty overview](docs/screenshots/faculty-dashboard.png) |
+| **Recruiter** | **Placement office** |
+| ![Recruiter overview](docs/screenshots/recruiter-dashboard.png) | ![Placement overview](docs/screenshots/admin-dashboard.png) |
+
+<p align="center"><img src="docs/screenshots/phone.png" width="300" alt="InternHub on a phone"></p>
 
 ## Parts worth reading
 
