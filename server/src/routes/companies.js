@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { many, one, query } from '../config/db.js';
 import { requireRole } from '../middleware/auth.js';
 import { INTERNSHIP, LISTED, LOGO } from '../services/internships.js';
@@ -29,6 +30,7 @@ companies.get('/', async (_req, res) => {
 });
 
 companies.post('/logo', requireRole('recruiter'), upload.single('logo'), async (req, res) => {
+  if (env.DEMO_MODE) throw badRequest('Logo uploads are off on this demo site.');
   const type = req.file && imageType(req.file.buffer);
   if (!type) throw badRequest('Upload the logo as a PNG, JPEG or WebP image.');
   await query('update companies set logo = $2, logo_type = $3, logo_at = now() where id = $1', [req.user.company_id, req.file.buffer, type]);

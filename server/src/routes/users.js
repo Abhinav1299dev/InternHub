@@ -2,11 +2,13 @@ import { Router } from 'express';
 import multer from 'multer';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { one, query, transaction } from '../config/db.js';
 import { requireRole } from '../middleware/auth.js';
 import { LOGO, setSkills } from '../services/internships.js';
 import { SKILL_NAMES, findSkills } from '../services/skills.js';
 import { badRequest, notFound } from '../utils/errors.js';
+import { simplePdf } from '../utils/simple-pdf.js';
 import { validate } from '../utils/validate.js';
 import { fullName, webAddress } from './auth.js';
 
@@ -97,13 +99,21 @@ users.post('/resume', requireRole('student'), upload.single('resume'), async (re
     if (err.status) throw err;
     throw badRequest('This PDF could not be opened. Export it again and retry.');
   }
-  const filename = file.originalname.replace(/[^\w .()-]/g, '_').slice(-120) || 'resume.pdf';
+  const readable = text.trim().length > 40;
+  const found = findSkills(text);
+  let { buffer: content } = file;
+  if (env.DEMO_MODE) {
+    // Demo accounts are shared, so nobody's real résumé is kept. A sample with the same skills takes its place.
+    text = found.join(' ');
+    content = simplePdf([req.user.full_name, '', 'Skills', found.join(', ') || 'None found', '', 'Sample document. This demo does not keep uploaded files.']);
+  }
+  const filename = env.DEMO_MODE ? 'Sample_Resume.pdf' : file.originalname.replace(/[^\w .()-]/g, '_').slice(-120) || 'resume.pdf';
   await query(
     `insert into resumes (student_id, filename, size_bytes, content, extracted_text) values ($1, $2, $3, $4, $5)
      on conflict (student_id) do update set filename = excluded.filename, size_bytes = excluded.size_bytes,
        content = excluded.content, extracted_text = excluded.extracted_text, uploaded_at = now()`,
-    [req.user.id, filename, file.size, file.buffer, text]);
-  res.status(201).json({ resume: { filename, size_bytes: file.size }, found: findSkills(text), readable: text.trim().length > 40 });
+    [req.user.id, filename, content.length, content, text]);
+  res.status(201).json({ resume: { filename, size_bytes: content.length }, found, readable });
 });
 
 users.delete('/resume', requireRole('student'), async (req, res) => {

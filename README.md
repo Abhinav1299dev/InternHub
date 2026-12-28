@@ -43,8 +43,7 @@ You need Node 22 and PostgreSQL. `docker compose up -d` starts a database if you
 ```bash
 npm install
 cp server/.env.example server/.env     # then set JWT_SECRET
-npm run db:migrate
-npm run db:seed                        # sample companies, students and internships
+npm run db:seed                        # creates the tables and adds sample companies, students and internships
 npm run dev
 ```
 

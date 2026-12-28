@@ -11,6 +11,7 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   SESSION_HOURS: z.coerce.number().positive().default(12),
   DEMO_MODE: flag,
+  CRON_SECRET: z.string().min(16).optional(), // lets the host's scheduler reset the demo each night
 });
 
 const parsed = schema.safeParse(process.env);

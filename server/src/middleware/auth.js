@@ -30,7 +30,7 @@ export async function loadUser(req, _res, next) {
     return next();
   }
   const user = await one(
-    `select u.id, u.email, u.full_name, u.role, u.status, u.token_version,
+    `select u.id, u.email, u.full_name, u.role, u.status, u.token_version, u.created_at,
             r.company_id, coalesce(s.department_id, f.department_id) as department_id
        from users u
        left join recruiters r on r.user_id = u.id
@@ -39,6 +39,8 @@ export async function loadUser(req, _res, next) {
       where u.id = $1`,
     [Number(claims.sub)],
   );
+  // Ids start again when a demo is reset, so a session older than its account belongs to someone else.
+  if (user && claims.iat * 1000 < user.created_at.getTime() - 60_000) return next();
   if (user && user.status === 'active' && user.token_version === claims.tv) req.user = user;
   next();
 }

@@ -11,6 +11,7 @@ import { admin } from './routes/admin.js';
 import { applications } from './routes/applications.js';
 import { auth } from './routes/auth.js';
 import { companies } from './routes/companies.js';
+import { demo } from './routes/demo.js';
 import { internships } from './routes/internships.js';
 import { misc } from './routes/misc.js';
 import { users } from './routes/users.js';
@@ -31,6 +32,7 @@ export function createApp() {
   api.use('/companies', companies);
   api.use('/applications', applications);
   api.use('/admin', admin);
+  api.use('/demo', demo);
   api.use(misc);
   api.use(() => { throw notFound(); });
   app.use('/api', api);

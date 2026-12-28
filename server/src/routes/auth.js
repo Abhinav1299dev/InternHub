@@ -51,6 +51,10 @@ export const auth = Router();
 
 auth.post('/register', limiter, async (req, res) => {
   const input = validate(registration, req.body);
+  // Anyone can open the demo admin account and see this address, so a demo never takes a real one.
+  if (env.DEMO_MODE && !input.email.endsWith('.example')) {
+    throw badRequest('Check the highlighted fields.', { email: 'This is a public demo. Use a made-up address, such as you@college.example.' });
+  }
   const hash = await bcrypt.hash(input.password, HASH_ROUNDS);
   const user = await transaction(async (db) => {
     const created = await one(

@@ -77,9 +77,10 @@ function AccountMenu() {
 }
 
 export function Header() {
-  const { user } = useSession();
+  const { user, meta } = useSession();
   return (
     <header className="top">
+      {meta.demo && <p className="demo-note">This is a demo. The people and companies are made up, so please do not enter real details.</p>}
       <div className="top-in">
         <Brand />
         <nav aria-label="Main">

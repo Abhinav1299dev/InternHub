@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { many, one, transaction } from '../config/db.js';
 import { requireRole } from '../middleware/auth.js';
 import { audit, notify } from '../services/activity.js';
@@ -73,6 +74,7 @@ admin.post('/users/:id/status', async (req, res) => {
   const v = validate(z.object({ status: z.enum(['active', 'suspended']) }), req.body);
   const target = validate(id, req.params.id);
   if (target === req.user.id) throw conflict('You cannot suspend your own account.');
+  if (env.DEMO_MODE && (await one("select 1 from users where id = $1 and email like '%@demo.internhub.example'", [target]))) throw conflict('Demo accounts cannot be suspended.');
   await transaction(async (db) => {
     const user = await one('update users set status = $2, token_version = token_version + 1 where id = $1 returning full_name', [target, v.status], db);
     if (!user) throw notFound('User');
