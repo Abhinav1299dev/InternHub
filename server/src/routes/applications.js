@@ -4,12 +4,14 @@ import { many, one, transaction } from '../config/db.js';
 import { requireRole } from '../middleware/auth.js';
 import { notify } from '../services/activity.js';
 import { INTERNSHIP, LISTED, openIdf } from '../services/internships.js';
+import { interviewsFor } from '../services/interviews.js';
 import { scoreMatch } from '../services/matching.js';
 import { studentsForMatching } from '../services/students.js';
 import { canSee, moveApplication, nextSteps } from '../services/workflow.js';
 import { badRequest, conflict, notFound } from '../utils/errors.js';
 import { LOGO } from '../services/internships.js';
 import { validate } from '../utils/validate.js';
+import { scheduling } from './interviews.js';
 
 const id = z.coerce.number().int().positive().max(2147483647);
 const STATUSES = ['applied', 'under_review', 'shortlisted', 'offered', 'accepted', 'approved', 'completed', 'rejected', 'withdrawn', 'declined'];
@@ -82,15 +84,18 @@ async function visible(req) {
 
 applications.get('/:id', async (req, res) => {
   const app = await visible(req);
-  const [events, reports, skills] = await Promise.all([
+  const [events, reports, skills, interviews] = await Promise.all([
     many(`select e.id, e.from_status, e.to_status, e.note, e.created_at, u.full_name as actor, u.role as actor_role
       from application_events e join users u on u.id = e.actor_id where e.application_id = $1 order by e.created_at, e.id`, [app.id]),
     many(`select p.*, u.full_name as reviewer from progress_reports p left join users u on u.id = p.reviewed_by
       where p.application_id = $1 order by p.week_no desc`, [app.id]),
     many('select k.name from student_skills x join skills k on k.id = x.skill_id where x.student_id = $1 order by 1', [app.student_id]),
+    interviewsFor(req.user, app.id),
   ]);
-  res.json({ application: { ...app, events, reports, skills: skills.map((s) => s.name), next: nextSteps(req.user.role, app.status) } });
+  res.json({ application: { ...app, events, reports, interviews, skills: skills.map((s) => s.name), next: nextSteps(req.user.role, app.status) } });
 });
+
+applications.use('/:id/interviews', scheduling);
 
 applications.post('/:id/status', async (req, res) => {
   const v = validate(z.object({ status: z.enum(STATUSES), note: z.string().trim().max(1000).default('') }), req.body);
