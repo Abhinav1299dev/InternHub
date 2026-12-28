@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireRole } from '../middleware/auth.js';
-import { cancelInterview, changeInterview, scheduleInterview, upcomingInterviews } from '../services/interviews.js';
+import { cancelInterview, changeInterview, replyToInterview, scheduleInterview, upcomingInterviews } from '../services/interviews.js';
 import { validate } from '../utils/validate.js';
 
 const id = z.coerce.number().int().positive().max(2147483647);
@@ -42,4 +42,9 @@ interviews.put('/:id', requireRole('recruiter'), async (req, res) => {
 interviews.post('/:id/cancel', requireRole('recruiter'), async (req, res) => {
   const v = validate(z.object({ reason: z.string().trim().max(500).default('') }), req.body);
   res.json(await cancelInterview(req.user, validate(id, req.params.id), v.reason));
+});
+
+interviews.post('/:id/reply', requireRole('student'), async (req, res) => {
+  const v = validate(z.object({ reply: z.enum(['confirmed', 'new_time']), note: z.string().trim().max(500, 'Keep this under 500 characters.').default('') }), req.body);
+  res.json(await replyToInterview(req.user, validate(id, req.params.id), v.reply, v.note));
 });

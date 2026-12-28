@@ -82,6 +82,19 @@ export function cancelInterview(user, id, reason) {
   });
 }
 
+/** The student confirms, or asks for another time and says when they are free. */
+export function replyToInterview(user, id, reply, note) {
+  return transaction(async (db) => {
+    const { app } = await lockInterview(db, user, id);
+    if (reply === 'new_time' && !note) throw badRequest('Say when you are free.', { note: 'Say when you are free.' });
+    await db.query('update interviews set reply = $2, reply_note = $3, updated_at = now() where id = $1', [id, reply, note || null]);
+    await notify(db, app.posted_by, reply === 'confirmed'
+      ? `${app.student} confirmed the interview for ${app.title}`
+      : `${app.student} asked for another interview time for ${app.title}`, link(app));
+    return { id };
+  });
+}
+
 /** Faculty and the placement office see when an interview is, not the private link to it. */
 export async function interviewsFor(user, applicationId) {
   const rows = await many(`select ${FIELDS} from interviews v where v.application_id = $1 order by v.starts_at desc, v.id desc`, [applicationId]);

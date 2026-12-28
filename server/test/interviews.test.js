@@ -99,3 +99,19 @@ test('an interview that has started can no longer be changed', async () => {
   assert.equal((await r.put(`/interviews/${id}`, details())).status, 409);
   assert.equal((await ok(r.get('/interviews'))).interviews.length, 1, 'it stays listed until it ends');
 });
+
+test('a student confirms, or asks for another time, and a new time needs a new answer', async () => {
+  const { r, s, app } = await shortlisted();
+  const { id } = await ok(invite(r, app), 201);
+  const reply = (c, body) => c.post(`/interviews/${id}/reply`, body);
+  assert.ok((await ok(reply(s, { reply: 'new_time' }), 400)).fields.note);
+  await ok(reply(s, { reply: 'new_time', note: 'I have an exam. Any time after 4 pm works.' }));
+  assert.equal((await detail(r, app)).interviews[0].reply_note, 'I have an exam. Any time after 4 pm works.');
+  await ok(r.put(`/interviews/${id}`, details({ starts_at: at(55) })));
+  assert.equal((await detail(s, app)).interviews[0].reply, 'waiting');
+  await ok(reply(s, { reply: 'confirmed' }));
+  const heard = (await ok(r.get('/notifications'))).notifications.map((n) => n.title);
+  assert.match(heard[0], /confirmed the interview/);
+  assert.equal((await reply(await student(), { reply: 'confirmed' })).status, 404);
+  assert.equal((await reply(r, { reply: 'confirmed' })).status, 403);
+});
