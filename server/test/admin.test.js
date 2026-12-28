@@ -31,3 +31,21 @@ test('the placement export lists students with an NOC and nobody else', async ()
   assert.deepEqual(rest, []);
   for (const c of [r, s, f]) assert.equal((await c.get('/admin/placements.csv')).status, 403);
 });
+
+test('the placement office can set a new password for someone who forgot theirs', async () => {
+  const s = await student();
+  const { email } = await one('select email from users where id = $1', [s.user.id]);
+  const set = (c, userId, password) => c.post(`/admin/users/${userId}/password`, { password });
+  assert.equal((await set(boss, s.user.id, 'short')).status, 400);
+  await ok(set(boss, s.user.id, 'a-new-password-2027'));
+  assert.equal((await s.get('/users/profile')).status, 401, 'open sessions end');
+  assert.equal((await client().post('/auth/login', { email, password: PASSWORD })).status, 401);
+  await ok(client().post('/auth/login', { email, password: 'a-new-password-2027' }));
+
+  const other = await admin();
+  assert.equal((await set(boss, other.user.id, 'a-new-password-2027')).status, 409, 'one admin cannot take over another');
+  assert.equal((await set(boss, 999999, 'a-new-password-2027')).status, 404);
+  assert.equal((await set(await faculty(boss), s.user.id, 'a-new-password-2027')).status, 403);
+  const [entry] = (await ok(boss.get('/admin/audit'))).entries.filter((e) => e.action === 'Set a new password');
+  assert.ok(!JSON.stringify(entry).includes('a-new-password'), 'the log never holds the password');
+});

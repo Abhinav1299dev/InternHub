@@ -71,15 +71,33 @@ admin.get('/users', async (req, res) => {
   });
 });
 
+const isDemoAccount = async (userId) => env.DEMO_MODE && Boolean(await one("select 1 from users where id = $1 and email like '%@demo.internhub.example'", [userId]));
+
 admin.post('/users/:id/status', async (req, res) => {
   const v = validate(z.object({ status: z.enum(['active', 'suspended']) }), req.body);
   const target = validate(id, req.params.id);
   if (target === req.user.id) throw conflict('You cannot suspend your own account.');
-  if (env.DEMO_MODE && (await one("select 1 from users where id = $1 and email like '%@demo.internhub.example'", [target]))) throw conflict('Demo accounts cannot be suspended.');
+  if (await isDemoAccount(target)) throw conflict('Demo accounts cannot be suspended.');
   await transaction(async (db) => {
     const user = await one('update users set status = $2, token_version = token_version + 1 where id = $1 returning full_name', [target, v.status], db);
     if (!user) throw notFound('User');
     await audit(db, req.user.id, v.status === 'suspended' ? 'Suspended account' : 'Restored account', 'user', target, user.full_name);
+  });
+  res.json({ ok: true });
+});
+
+/** For someone who forgot their password and came to the office. It also ends their open sessions. */
+admin.post('/users/:id/password', async (req, res) => {
+  const v = validate(z.object({ password }), req.body);
+  const target = validate(id, req.params.id);
+  if (await isDemoAccount(target)) throw conflict('Demo accounts keep their password.');
+  const hash = await bcrypt.hash(v.password, HASH_ROUNDS);
+  await transaction(async (db) => {
+    const user = await one('select full_name, role from users where id = $1 for update', [target], db);
+    if (!user) throw notFound('User');
+    if (user.role === 'admin') throw conflict('Placement office accounts can only change their own password, from their profile.');
+    await db.query('update users set password_hash = $2, token_version = token_version + 1 where id = $1', [target, hash]);
+    await audit(db, req.user.id, 'Set a new password', 'user', target, user.full_name);
   });
   res.json({ ok: true });
 });
