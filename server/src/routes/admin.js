@@ -5,6 +5,7 @@ import { env } from '../config/env.js';
 import { many, one, transaction } from '../config/db.js';
 import { requireRole } from '../middleware/auth.js';
 import { audit, notify } from '../services/activity.js';
+import { toCsv } from '../utils/csv.js';
 import { badRequest, conflict, notFound } from '../utils/errors.js';
 import { validate } from '../utils/validate.js';
 import { HASH_ROUNDS, email, fullName, password } from './auth.js';
@@ -99,6 +100,22 @@ admin.post('/accounts', async (req, res) => {
     await audit(db, req.user.id, `Added ${v.role} account`, 'user', user.id, v.full_name);
   });
   res.status(201).json({ ok: true });
+});
+
+const PLACEMENT_COLUMNS = {
+  student: 'Student', roll_no: 'Roll number', department: 'Department', grad_year: 'Class of', title: 'Internship', company: 'Company',
+  stipend_monthly: 'Stipend a month (INR)', starts_on: 'Starts on', duration_weeks: 'Weeks', state: 'State', code: 'NOC', issued_on: 'NOC issued on',
+};
+
+/** Every student with an NOC, for the college's own records and reports. */
+admin.get('/placements.csv', async (_req, res) => {
+  const rows = await many(`select u.full_name as student, s.roll_no, d.name as department, s.grad_year, i.title, c.name as company,
+      i.stipend_monthly, i.starts_on, i.duration_weeks, case a.status when 'completed' then 'Completed' else 'Approved' end as state,
+      n.code, to_char(n.issued_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as issued_on
+    from certificates n join applications a on a.id = n.application_id join internships i on i.id = a.internship_id
+    join companies c on c.id = i.company_id join students s on s.user_id = a.student_id join users u on u.id = s.user_id
+    join departments d on d.id = s.department_id order by d.name, u.full_name, n.issued_at`);
+  res.type('text/csv').attachment('placements.csv').send(toCsv(PLACEMENT_COLUMNS, rows));
 });
 
 admin.get('/audit', async (_req, res) => res.json({
