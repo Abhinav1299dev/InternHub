@@ -123,7 +123,7 @@ export function ComingInterviews({ interviews, role }) {
   if (!interviews.length) return null;
   return (
     <section>
-      <h2>Coming interviews</h2>
+      <h2>Upcoming interviews</h2>
       <ul className="lines">{interviews.map((v) => (
         <li key={v.id}>
           <div><Link to={`/applications/${v.application_id}`}>{role === 'student' ? v.company : v.student}</Link><small>{timeRange(v.starts_at, v.minutes)}, {v.title}</small></div>
