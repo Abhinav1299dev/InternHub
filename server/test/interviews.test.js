@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { admin, apply, client, faculty, move, one, pool, post, query, recruiter, resetDatabase, student } from './helpers.js';
+import { calendarEvent } from '../src/utils/ics.js';
 
 let boss;
 before(async () => { await resetDatabase(); boss = await admin(); });
@@ -126,4 +127,28 @@ test('withdrawing or deciding cancels interviews that have not happened', async 
     await ok(move(people[by], app, to));
     assert.deepEqual((await detail(s, app)).interviews.map((v) => v.status), ['cancelled', 'scheduled'], `${to}: only the coming one is cancelled`);
   }
+});
+
+test('the calendar file follows the format calendars expect', () => {
+  const file = calendarEvent({
+    uid: 'interview-1@internhub', revision: 2, updated: new Date('2027-01-04T06:00:00Z'), start: new Date('2027-01-05T09:30:00Z'), minutes: 45,
+    title: 'Interview with Rao, Sons; Co', place: 'Floor 3\nPune', note: 'नमस्ते '.repeat(20),
+  });
+  assert.match(file, /DTSTART:20270105T093000Z\r\nDTEND:20270105T101500Z\r\n/);
+  assert.ok(file.includes('SUMMARY:Interview with Rao\\, Sons\\; Co\r\n'));
+  assert.ok(file.includes('LOCATION:Floor 3\\nPune\r\n'), 'a line break cannot start a new calendar field');
+  for (const line of file.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+  assert.ok(file.replace(/\r\n /g, '').includes(`DESCRIPTION:${'नमस्ते '.repeat(20)}`), 'unfolding gives the text back');
+});
+
+test('both sides can download the interview, and nobody else', async () => {
+  const { r, s, app } = await shortlisted();
+  const { id } = await ok(invite(r, app), 201);
+  const file = await s.get(`/interviews/${id}/calendar.ics`);
+  assert.equal(file.status, 200);
+  assert.match(file.headers['content-type'], /text\/calendar/);
+  assert.match(file.text, /SEQUENCE:0/);
+  await ok(r.post(`/interviews/${id}/cancel`, {}));
+  assert.match((await r.get(`/interviews/${id}/calendar.ics`)).text, /SEQUENCE:1[^]*STATUS:CANCELLED/);
+  assert.equal((await (await student()).get(`/interviews/${id}/calendar.ics`)).status, 404);
 });

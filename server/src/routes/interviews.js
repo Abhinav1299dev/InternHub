@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireRole } from '../middleware/auth.js';
-import { cancelInterview, changeInterview, replyToInterview, scheduleInterview, upcomingInterviews } from '../services/interviews.js';
+import { cancelInterview, changeInterview, interviewDetails, replyToInterview, scheduleInterview, upcomingInterviews } from '../services/interviews.js';
+import { calendarEvent } from '../utils/ics.js';
 import { validate } from '../utils/validate.js';
 
 const id = z.coerce.number().int().positive().max(2147483647);
@@ -47,4 +48,13 @@ interviews.post('/:id/cancel', requireRole('recruiter'), async (req, res) => {
 interviews.post('/:id/reply', requireRole('student'), async (req, res) => {
   const v = validate(z.object({ reply: z.enum(['confirmed', 'new_time']), note: z.string().trim().max(500, 'Keep this under 500 characters.').default('') }), req.body);
   res.json(await replyToInterview(req.user, validate(id, req.params.id), v.reply, v.note));
+});
+
+interviews.get('/:id/calendar.ics', requireRole('student', 'recruiter'), async (req, res) => {
+  const v = await interviewDetails(req.user, validate(id, req.params.id));
+  const other = req.user.role === 'student' ? v.company : v.student;
+  res.type('text/calendar').attachment('interview.ics').send(calendarEvent({
+    uid: `interview-${v.id}@internhub`, revision: v.revision, updated: v.updated_at, start: v.starts_at, minutes: v.minutes,
+    title: `Interview with ${other}, ${v.title}`, place: v.place, note: v.note, cancelled: v.status === 'cancelled',
+  }));
 });

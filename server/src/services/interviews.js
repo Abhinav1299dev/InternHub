@@ -102,6 +102,14 @@ export async function interviewsFor(user, applicationId) {
   return rows.map(({ id, starts_at, minutes, mode, status, reply }) => ({ id, starts_at, minutes, mode, status, reply }));
 }
 
+export async function interviewDetails(user, id) {
+  const row = await one(`select ${FIELDS}, a.student_id, i.title, i.company_id, c.name as company, u.full_name as student
+    from interviews v join applications a on a.id = v.application_id join internships i on i.id = a.internship_id
+    join companies c on c.id = i.company_id join users u on u.id = a.student_id where v.id = $1`, [id]);
+  if (!row || !canSee(user, row)) throw notFound('Interview');
+  return row;
+}
+
 const MINE = { student: ['a.student_id', 'id'], recruiter: ['i.company_id', 'company_id'] };
 
 /** Interviews that have not finished yet, soonest first. */
