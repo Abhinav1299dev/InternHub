@@ -26,10 +26,17 @@ stateDiagram-v2
 
 A recruiter can also reject before an offer, and a student can withdraw up to the point of accepting. The full table is in [`transitions.js`](../server/src/services/transitions.js), and anything not in it is refused.
 
-Two rules need more than an `if`:
+Three rules need more than an `if`:
 
 - **Openings.** Making an offer locks the internship row, counts the seats already held and then decides. Two recruiters offering the last seat at the same moment cannot both succeed.
 - **One internship at a time.** A partial unique index allows a student one application in `accepted` or `approved`. The database enforces it even if the code has a bug.
+- **One interview at a time.** Arranging an interview locks the student's row and then looks for an overlap, so two companies choosing the same time at the same moment cannot both succeed.
+
+## Interviews
+
+A company can arrange interviews while an application is under review or shortlisted. The student confirms or asks for another time, and changing the time asks the student again. An offer, a rejection or a withdrawal cancels interviews that have not happened, which frees the student's time.
+
+Times are stored as exact moments and shown in the reader's own time zone. The `.ics` file keeps the same id and raises its sequence number on each change, so importing it again updates the calendar entry instead of adding a second one. Faculty and the placement office see when an interview is, but not the meeting link.
 
 ## Matching
 
@@ -46,9 +53,10 @@ What it does not do yet: understand synonyms ("Postgres experience" in a résum�
 - Every query filters by who is asking. A recruiter requesting another company's applicant gets the same "not found" as for one that does not exist.
 - Résumés are checked by content, not file name, limited to 2 MB, stored in the database and sent with `nosniff`. A company loses access when a student withdraws.
 - Log-in and registration are rate limited.
+- In the placement export, a cell that a spreadsheet would run as a formula is kept as text.
 
 ## Known limits
 
-- No email. Updates appear inside InternHub only, and there is no "forgot password" yet; the placement office creates a new account or the student changes it while logged in.
+- No email. Updates appear inside InternHub only, and there is no "forgot password" yet; the placement office can set a new password for someone who comes to the office. Interview times and changes also have to be read on the site.
 - Recruiters verify themselves by being checked by a person. There is no automatic domain check.
 - Rate limits are kept in memory, so they are per server process.
