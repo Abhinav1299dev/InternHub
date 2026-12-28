@@ -7,6 +7,7 @@ import { TRANSITIONS, nextSteps } from './transitions.js';
 export { nextSteps };
 
 const NEEDS_NOTE = new Set(['declined']);
+const ENDS_INTERVIEWS = new Set(['offered', 'rejected', 'withdrawn']);
 const HOLDS_SEAT = ['offered', 'accepted', 'approved', 'completed'];
 
 const MESSAGE = {
@@ -76,6 +77,12 @@ export async function moveApplication(user, id, to, note) {
     if (to === 'approved') {
       await db.query('insert into certificates (application_id, code, issued_by) values ($1, $2, $3)', [id, newCode(), user.id]);
       await audit(db, user.id, 'Issued NOC', 'application', id, `${app.student}, ${app.title} at ${app.company}`);
+    }
+
+    // The student's time is free again for other companies.
+    if (ENDS_INTERVIEWS.has(to)) {
+      await db.query(`update interviews set status = 'cancelled', revision = revision + 1, updated_at = now()
+        where application_id = $1 and status = 'scheduled' and starts_at > now()`, [id]);
     }
 
     const link = `/applications/${id}`;

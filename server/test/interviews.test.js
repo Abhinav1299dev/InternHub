@@ -115,3 +115,15 @@ test('a student confirms, or asks for another time, and a new time needs a new a
   assert.equal((await reply(await student(), { reply: 'confirmed' })).status, 404);
   assert.equal((await reply(r, { reply: 'confirmed' })).status, 403);
 });
+
+test('withdrawing or deciding cancels interviews that have not happened', async () => {
+  for (const [to, by] of [['withdrawn', 's'], ['rejected', 'r'], ['offered', 'r']]) {
+    const people = await shortlisted();
+    const { r, s, app } = people;
+    const past = await ok(invite(r, app), 201);
+    await query("update interviews set starts_at = now() - interval '1 day' where id = $1", [past.id]);
+    await ok(invite(r, app), 201);
+    await ok(move(people[by], app, to));
+    assert.deepEqual((await detail(s, app)).interviews.map((v) => v.status), ['cancelled', 'scheduled'], `${to}: only the coming one is cancelled`);
+  }
+});
