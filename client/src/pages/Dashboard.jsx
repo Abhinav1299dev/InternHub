@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
+import { ComingInterviews } from '../components/Interviews.jsx';
 import { useSession } from '../components/session.jsx';
 import { Empty, JobRow, Loaded, Logo, Status, useLoad, useTitle } from '../components/ui.jsx';
-import { STATUS, ago, plural, shortDate } from '../utils/format.js';
+import { STATUS, ago, plural, shortDate, timeRange } from '../utils/format.js';
 
 /** The one or two things waiting on this person, before anything else. */
 function Todo({ items }) {
@@ -13,6 +14,8 @@ function Student() {
   const profile = useLoad('/users/profile');
   const apps = useLoad('/applications');
   const picks = useLoad('/internships/recommended');
+  const coming = useLoad('/interviews');
+  const interviews = coming.data?.interviews ?? [];
   return (
     <>
       <h1>Overview</h1>
@@ -20,6 +23,7 @@ function Student() {
         <Loaded from={apps}>{({ applications }) => {
           const todo = [];
           for (const a of applications.filter((x) => x.status === 'offered')) todo.push({ key: a.id, title: `${a.company} made you an offer`, detail: `${a.title}. Accept or decline it.`, to: `/applications/${a.id}`, action: 'See offer' });
+          for (const v of interviews.filter((x) => x.reply === 'waiting')) todo.push({ key: `i${v.id}`, title: `${v.company} invited you to an interview`, detail: timeRange(v.starts_at, v.minutes), to: `/applications/${v.application_id}`, action: 'Reply' });
           if (!p.resume) todo.push({ key: 'cv', title: 'Upload your résumé', detail: 'You need one before you can apply.', to: '/profile', action: 'Upload' });
           if (!p.skills.length) todo.push({ key: 'skills', title: 'Add your skills', detail: 'They decide which internships are suggested to you.', to: '/profile', action: 'Add skills' });
           if (p.cgpa === null) todo.push({ key: 'cgpa', title: 'Add your CGPA', detail: 'Some internships ask for a minimum.', to: '/profile', action: 'Add CGPA' });
@@ -27,6 +31,7 @@ function Student() {
           return (
             <>
               <Todo items={todo} />
+              <ComingInterviews interviews={interviews} role="student" />
               {open.length > 0 && (
                 <section>
                   <div className="section-head"><h2>In progress</h2><Link to="/applications">All applications</Link></div>
@@ -50,6 +55,8 @@ function Student() {
 function Recruiter() {
   const profile = useLoad('/users/profile');
   const jobs = useLoad('/internships/mine');
+  const coming = useLoad('/interviews');
+  const interviews = coming.data?.interviews ?? [];
   return (
     <>
       <h1>Overview</h1>
@@ -59,7 +66,11 @@ function Recruiter() {
           {p.company_status === 'rejected' && <p className="notice bad">{p.company} was not verified. {p.status_note}</p>}
           <Loaded from={jobs}>{({ internships }) => (internships.length ? (
             <>
-              <Todo items={internships.filter((j) => j.unread > 0).map((j) => ({ key: j.id, title: plural(j.unread, 'new application'), detail: j.title, to: `/manage/${j.id}`, action: 'Review' }))} />
+              <Todo items={[
+                ...interviews.filter((v) => v.reply === 'new_time').map((v) => ({ key: `i${v.id}`, title: `${v.student} asked for another interview time`, detail: v.reply_note, to: `/applications/${v.application_id}`, action: 'Change time' })),
+                ...internships.filter((j) => j.unread > 0).map((j) => ({ key: j.id, title: plural(j.unread, 'new application'), detail: j.title, to: `/manage/${j.id}`, action: 'Review' })),
+              ]} />
+              <ComingInterviews interviews={interviews} role="recruiter" />
               <section>
                 <div className="section-head"><h2>Your internships</h2><Link className="btn" to="/manage/new">Post an internship</Link></div>
                 <JobTable jobs={internships} />
