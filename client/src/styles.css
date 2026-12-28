@@ -316,6 +316,11 @@ td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--line); vertical-a
 .history li::before { content: ''; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
 .history li span { display: block; color: var(--soft); }
 .history li p { margin-top: 4px; max-width: 64ch; }
+.interview { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; }
+.interview h3 { margin: 0; font-size: 1.0625rem; }
+.interview .title-row { align-items: center; }
+.interview p { margin-top: 6px; }
+.interview.past { background: var(--ground); }
 .report-form { margin-top: 14px; padding: 20px; background: var(--ground); border-radius: 6px; }
 .report-form > .btn { margin-top: 16px; }
 .report { padding: 20px 0; border-bottom: 1px solid var(--line); }

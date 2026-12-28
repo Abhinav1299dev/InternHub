@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TRANSITIONS } from '../../server/src/services/transitions.js';
-import { ACTIONS, PATH, STATUS, ago, closing, daysUntil, money, place, plural } from '../src/utils/format.js';
+import { ACTIONS, PATH, STATUS, ago, closing, daysUntil, localInput, money, place, plural, timeRange } from '../src/utils/format.js';
 
 describe('money and places', () => {
   it('groups rupees the Indian way', () => expect(money(125000)).toContain('1,25,000'));
@@ -40,4 +40,13 @@ describe('the website and the API agree', () => {
   it('shows progress in an order the API allows', () => {
     for (let i = 1; i < PATH.length; i += 1) expect(moves).toContainEqual([PATH[i - 1], PATH[i]]);
   });
+});
+
+describe('interview times', () => {
+  it('gives a time input the local time, and reads it back as the same moment', () => {
+    const start = new Date(2027, 0, 5, 15, 0);
+    expect(localInput(start)).toBe('2027-01-05T15:00');
+    expect(new Date(localInput(start.toISOString())).getTime()).toBe(start.getTime());
+  });
+  it('shows when it ends, past noon too', () => expect(timeRange(new Date(2027, 0, 5, 11, 45), 30)).toMatch(/5 Jan.*11:45 am to 12:15 pm/i));
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Interviews } from '../components/Interviews.jsx';
 import { useSession } from '../components/session.jsx';
 import { Dialog, Empty, Field, Loaded, Logo, Problem, Status, Track, useAction, useLoad, useTitle } from '../components/ui.jsx';
 import { api } from '../services/api.js';
@@ -149,6 +150,7 @@ export function ApplicationDetail() {
           {app.noc_code && <p className="notice good">The No Objection Certificate is ready. <Link to={`/verify/${app.noc_code}`}>Open {app.noc_code}</Link></p>}
           <div className="detail">
             <div>
+              <Interviews app={app} role={user.role} reload={load.reload} />
               {['approved', 'completed'].includes(app.status) && (
                 <section>
                   <h2>Weekly reports</h2>

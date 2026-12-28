@@ -51,3 +51,21 @@ export const ACTIONS = {
   under_review: 'Start review', shortlisted: 'Shortlist', offered: 'Make offer', rejected: 'Reject', accepted: 'Accept offer',
   approved: 'Approve and issue NOC', declined: 'Do not approve', completed: 'Mark complete', withdrawn: 'Withdraw',
 };
+
+const dayAndTime = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+/** "Tue, 5 Jan, 3:00 pm to 3:45 pm" in the time zone of whoever is reading. */
+export const timeRange = (start, minutes) => `${dayAndTime.format(new Date(start))} to ${clock.format(new Date(new Date(start).getTime() + minutes * 60_000))}`;
+
+/** The value a datetime-local input needs: local time, without a zone. */
+export function localInput(v) {
+  const d = new Date(v);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+export const MEET = { online: 'Online', onsite: 'In person', phone: 'By phone' };
+export const REPLY = {
+  waiting: { label: 'Waiting for reply', tone: 'yellow' },
+  confirmed: { label: 'Confirmed', tone: 'green' },
+  new_time: { label: 'Another time asked', tone: 'pink' },
+};
