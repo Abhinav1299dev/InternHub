@@ -98,7 +98,7 @@ export const applications = [
   ['Imran', 'Android intern', 8, ['shortlisted']],
   ['Priya', 'Lesson player intern', 47, ['under_review', 'shortlisted', 'offered', 'accepted', 'approved']],
   ['Karan', 'Cloud operations intern', 4, ['under_review']],
-  ['Bishal', 'Backend engineering intern', 3, []],
+  ['Bishal', 'Backend engineering intern', 3, ['under_review']],
   ['Bishal', 'Full-stack intern', 6, ['under_review']],
   ['Meera', 'Sensor power intern', 62, ['shortlisted', 'offered', 'accepted', 'approved']],
   ['Aditya', 'Battery test engineering intern', 20, ['under_review', 'shortlisted', 'offered', 'accepted']],
@@ -108,6 +108,16 @@ export const applications = [
   ['Neel', 'Product design intern', 10, ['rejected']],
   ['Ritu', 'Growth marketing intern', 7, ['shortlisted']],
   ['Joseph', 'Data analyst intern', 14, ['under_review', 'shortlisted']],
+];
+
+/** Student, internship, days from today, hour in India, minutes, how, where, note, the student's reply. */
+export const interviews = [
+  ['Ananya', 'Dashboard developer intern', 3, 11, 45, 'online', 'https://meet.example/dashboard-intern', 'Have one project open that you can walk us through. We will ask why you built it that way.', 'waiting', null],
+  ['Bishal', 'Backend engineering intern', 2, 15, 30, 'online', 'https://meet.example/backend-intern', 'A conversation about one API you have built. No coding test.', 'confirmed', null],
+  ['Bishal', 'Full-stack intern', 4, 10, 30, 'phone', '+91 20 5550 0142', null, 'waiting', null],
+  ['Imran', 'Android intern', 2, 16, 45, 'online', 'https://meet.example/android-intern', null, 'new_time', 'I have a lab exam until 5 pm that day. The next morning is free.'],
+  ['Vikram', 'Mechanical design intern', 5, 12, 60, 'onsite', 'Ghatak works office, Bhosari, Pune', 'Bring printed drawings if you have them. Safety shoes are provided.', 'confirmed', null],
+  ['Joseph', 'Data analyst intern', 1, 14, 30, 'online', 'https://meet.example/analyst-intern', null, 'confirmed', null],
 ];
 
 export const reports = {

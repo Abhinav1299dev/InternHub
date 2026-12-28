@@ -100,6 +100,13 @@ export async function loadDemo() {
     await query(`with n as (select id, row_number() over (order by id) as k from notifications where link = $1)
       update notifications x set created_at = now() - greatest(0.05, $2::numeric - (n.k - 1) * $3::numeric) * interval '1 day', read_at = case when $2::numeric - (n.k - 1) * $3::numeric > 6 then now() end from n where n.id = x.id`, [`/applications/${id}`, days, span]);
   }
+  for (const [first, title, days, hour, minutes, mode, place, note, reply, replyNote] of data.interviews) {
+    const job = internship[title];
+    await query(`insert into interviews (application_id, scheduled_by, starts_at, minutes, mode, place, note, reply, reply_note, created_at)
+      select a.id, $3, ((now() at time zone 'Asia/Kolkata')::date + $4::int + make_time($5, 0, 0)) at time zone 'Asia/Kolkata', $6, $7, $8, $9, $10, $11, a.updated_at
+        from applications a where a.internship_id = $1 and a.student_id = $2`,
+    [job.id, student[first].id, job.recruiter.id, days, hour, minutes, mode, place, note, reply, replyNote]);
+  }
   await query(`update audit_log l set created_at = a.updated_at from applications a where l.entity = 'application' and l.entity_id = a.id`);
   await query('insert into saved_internships (student_id, internship_id) values ($1, $2)', [student.Ananya.id, internship['Full-stack intern'].id]);
   return `Loaded ${data.students.length} students, ${data.companies.length} companies, ${data.internships.length} internships and ${data.applications.length} applications.`;

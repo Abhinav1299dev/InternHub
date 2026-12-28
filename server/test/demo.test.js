@@ -5,6 +5,7 @@ process.env.DEMO_MODE = 'true';
 process.env.CRON_SECRET = 'nightly-reset-secret';
 const { PASSWORD, client, one, pool, resetDatabase, upload } = await import('./helpers.js');
 const { loadDemo } = await import('../src/demo/load.js');
+const { interviews: demoInterviews } = await import('../src/demo/data.js');
 
 before(async () => { await resetDatabase(); await loadDemo(); });
 after(() => pool.end());
@@ -15,6 +16,15 @@ const enter = async (role) => {
   return c;
 };
 const signUp = (c, email) => c.post('/auth/register', { role: 'student', email, password: PASSWORD, full_name: 'New Student', department_id: 1, roll_no: 'DEMO1', grad_year: 2027 });
+
+test('the demo student and company both have an interview coming up', async () => {
+  for (const role of ['student', 'recruiter']) {
+    const { interviews } = (await (await enter(role)).get('/interviews')).body;
+    assert.ok(interviews.length, role);
+  }
+  const { made } = await one('select count(*) as made from interviews');
+  assert.equal(made, demoInterviews.length, 'every sample interview belongs to an application');
+});
 
 test('a demo refuses real email addresses', async () => {
   const res = await signUp(client(), 'someone@mail.com');
